@@ -11,10 +11,22 @@ entry = tk.Entry(window, width=20, font=("Arial", 20), borderwidth=5)
 entry.grid(row=0, column=0, columnspan=4, padx=10, pady=10)
 
 #functions
-def click(num):
+def click(value):
+    value = str(value)
+
     current = entry.get()
-    entry.delete(0, tk.END)
-    entry.insert(0, current + str(num))
+
+    # Prevent multiple decimals
+    if value == ".":
+        if not can_add_decimal():
+            return
+
+    # Prevent operator spam
+    if is_operator(value):
+        if not can_add_operator(value):
+            return
+
+    entry.insert(tk.END, value)
 
 def clear():
     entry.delete(0, tk.END)
@@ -114,6 +126,88 @@ def show_history():
     else:
         text.insert(tk.END, "No History")
 
+def is_operator(char):
+    return char in "+-*/^"
+
+def can_add_decimal():
+    current = entry.get()
+
+    # get last number segment
+    last_num = ""
+    for char in reversed(current):
+        if is_operator(char):
+            break
+        last_num = char + last_num
+
+    return "." not in last_num
+
+def can_add_operator(op):
+    current = entry.get()
+    if current == "":
+        return False
+    if is_operator(current[-1]):
+        return False
+    
+    return True
+
+#keyboard support
+def key_press(event):
+
+    allowed_chars = "0123456789.+-*/^"
+
+    # Allow numbers & operators
+    if event.char in "0123456789":
+        click(event.char)
+        return "break"
+
+    elif event.char == ".":
+        click(".")
+        return "break"
+
+    elif event.char in "+-*/^":
+        click(event.char)
+        return "break"
+
+    # Enter = calculate
+    if event.keysym == "Return":
+        equal()
+        return "break"
+
+    # Backspace = delete
+    elif event.keysym == "BackSpace":
+        backspace()
+        return "break"
+
+    # ESC = clear
+    elif event.keysym == "Escape":
+        clear()
+        return "break"
+
+    # r = sqrt
+    elif event.char.lower() == "r":
+        sqrt()
+        return "break"
+
+    # h = history
+    elif event.char.lower() == "h":
+        show_history()
+        return "break"
+
+    # Block EVERYTHING else
+    return "break"
+
+def backspace():
+    current = entry.get()
+    entry.delete(0, tk.END)
+    entry.insert(0, current[:-1])
+
+window.bind("<KP_Enter>", lambda e: equal())
+window.bind("<KP_Add>", lambda e: add())
+window.bind("<KP_Subtract>", lambda e: minus())
+window.bind("<KP_Multiply>", lambda e: multiply())
+window.bind("<KP_Divide>", lambda e: divide())
+window.bind("<KP_Decimal>", lambda e: click("."))
+
 #buttons        
 b0 = tk.Button(window, text="0", width=6, height=3, command=lambda: click(0))
 b1 = tk.Button(window, text="1", width=6, height=3, command=lambda: click(1))
@@ -167,4 +261,5 @@ b_dot.grid(row=5, column=1)
 b_eq.grid(row=5, column=2)
 b_add.grid(row=5, column=3)
 
+entry.bind("<Key>", key_press)
 window.mainloop()
