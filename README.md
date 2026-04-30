@@ -67,7 +67,7 @@ python --version
 ### 1️⃣ Clone the Repository
 
 ```
-git clone https://github.com/your-username/gui-calculator.git
+git clone https://github.com/Pramira-Mindula/gui-calculator.git
 ```
 
 ### 2️⃣ Navigate to Project Folder
